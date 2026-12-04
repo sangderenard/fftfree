@@ -347,7 +347,7 @@ bool test_plain_fft_vs_eigen() {
   std::mt19937 rng(1337);
   fill_random(pcm, rng);
 
-  void* ctx = fft_init_full_v2(
+  void* ctx = fft_init_full_v3(
       N,
       /*threads=*/1,
       /*lanes=*/1,
@@ -414,7 +414,7 @@ bool test_batched_stft_vs_eigen(int& out_frames, std::vector<float>& pcm_out, st
   std::mt19937 rng(42);
   fill_random(pcm_out, rng);
 
-  void* ctx = fft_init_full_v2(
+  void* ctx = fft_init_full_v3(
       N,
       /*threads=*/1,
       /*lanes=*/1,
@@ -480,7 +480,7 @@ bool test_streaming_stft_vs_eigen(const std::vector<float>& pcm,
                                   int H,
                                   int total_frames,
                                   const std::vector<Complex>& eigen_reference) {
-  void* ctx = fft_init_full_v2(
+  void* ctx = fft_init_full_v3(
       N,
       /*threads=*/1,
       /*lanes=*/1,
@@ -574,7 +574,7 @@ bool run_streaming_inverse_roundtrip_case(const StreamingRoundtripCase& cfg) {
     }
   }
 
-  void* forward = fft_init_full_v2(
+  void* forward = fft_init_full_v3(
       static_cast<std::size_t>(cfg.N),
       0,
       1,
@@ -610,7 +610,7 @@ bool run_streaming_inverse_roundtrip_case(const StreamingRoundtripCase& cfg) {
     return false;
   }
 
-  void* inverse = fft_init_full_v2(
+  void* inverse = fft_init_full_v3(
       static_cast<std::size_t>(cfg.N),
       0,
       1,

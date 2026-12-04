@@ -117,8 +117,12 @@ extern "C" {
                                      int save_crash_logs,
                                      int silent_crash_reports);
 
-    // Full initializer v2 with window/OLA configuration appended (preferred)
-    FFT_CFFI_API void* fft_init_full_v2(size_t n,
+    // Full initializer with window/OLA configuration appended (preferred).
+    // v3 is the former v2 after 564448b removed its stft_mode argument (streaming
+    // is always on). The name changed so a caller built for the old argument list
+    // fails to find the symbol instead of passing every argument after hop one
+    // position late.
+    FFT_CFFI_API void* fft_init_full_v3(size_t n,
                                         int threads,
                                         int lanes,
                                         int inverse,

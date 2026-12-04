@@ -68,7 +68,7 @@ void run_cffi_recovery_demo(int thread_hint) {
     }
   } dropout_guard;
 
-    void* forward = fft_init_full_v2(
+    void* forward = fft_init_full_v3(
       static_cast<std::size_t>(N),
       threads,
       1,
@@ -140,7 +140,7 @@ void run_cffi_recovery_demo(int thread_hint) {
                  "adjust dropout pattern if diagnostics required." << std::endl;
   }
 
-    void* inverse = fft_init_full_v2(
+    void* inverse = fft_init_full_v3(
       static_cast<std::size_t>(N),
       threads,
       1,

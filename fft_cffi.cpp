@@ -1809,7 +1809,7 @@ void* fft_init_full(size_t n,
                     int inner_threads,
                     int save_crash_logs,
                     int silent_crash_reports) {
-    return fft_init_full_v2(n, threads, lanes, inverse, kernel, radix,
+    return fft_init_full_v3(n, threads, lanes, inverse, kernel, radix,
                             radix_pattern, radix_pattern_len, pad_mode,
                             window, hop, transform,
                             reduce_magnitude, store_polar, half_spectrum,
@@ -1821,7 +1821,7 @@ void* fft_init_full(size_t n,
                             /*norm*/0, /*cola*/0);
 }
 
-void* fft_init_full_v2(size_t n,
+void* fft_init_full_v3(size_t n,
                     int threads,
                     int lanes,
                     int inverse,
