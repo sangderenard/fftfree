@@ -69,7 +69,6 @@ void* fft_init_full(size_t n,
                     int pad_mode,
                     int window,
                     int hop,
-                    int stft_mode,
                     int transform,
                     int reduce_magnitude,
                     int store_polar,
@@ -181,7 +180,7 @@ def main():
         0,  # inverse
         0, 0, ffi.NULL, 0,
         pad_mode,
-        int(N), int(H), 1,
+        int(N), int(H),
         1,  # transform=R2C
         0, 0,
         1,  # half_spectrum
@@ -276,7 +275,7 @@ def main():
         1,  # inverse
         0, 0, ffi.NULL, 0,
         pad_mode,
-        int(N), int(H), 1,
+        int(N), int(H),
         2,  # transform=C2R
         0, 0,
         1,  # half_spectrum

@@ -111,7 +111,6 @@ void* fft_init_full(size_t n,
                     int pad_mode,
                     int window,
                     int hop,
-                    int stft_mode,
                     int transform,
                     int reduce_magnitude,
                     int store_polar,
@@ -121,7 +120,7 @@ void* fft_init_full(size_t n,
                     int inner_threads,
                     int save_crash_logs,
                     int silent_crash_reports);
-void* fft_init_full_v2(size_t n,
+void* fft_init_full_v3(size_t n,
                     int threads,
                     int lanes,
                     int inverse,
@@ -132,7 +131,6 @@ void* fft_init_full_v2(size_t n,
                     int pad_mode,
                     int window,
                     int hop,
-                    int stft_mode,
                     int transform,
                     int reduce_magnitude,
                     int store_polar,
@@ -217,10 +215,10 @@ class CffiFft:
         hop = int(hop)
         inv = 1 if inverse else 0
         half = 1 if half_spectrum else 0
-        init_full_v2 = getattr(self.lib, 'fft_init_full_v2', None)
+        init_full_v3 = getattr(self.lib, 'fft_init_full_v3', None)
         init_full = getattr(self.lib, 'fft_init_full', None)
-        if init_full_v2 is not None:
-            h = init_full_v2(
+        if init_full_v3 is not None:
+            h = init_full_v3(
                 int(n),
                 int(self.threads),
                 1,
@@ -232,7 +230,6 @@ class CffiFft:
                 1,          # pad last frame
                 int(n),     # window = N
                 int(hop),   # hop
-                1,          # stft mode
                 1 if not inverse else 2,  # transform: R2C for forward, C2R for inverse
                 0,          # reduce_magnitude
                 0,          # store_polar
@@ -266,7 +263,6 @@ class CffiFft:
                 1,          # pad last frame
                 int(n),     # window = N
                 int(hop),   # hop
-                1,          # stft mode
                 1 if not inverse else 2,  # transform: R2C for forward, C2R for inverse
                 0,          # reduce_magnitude
                 0,          # store_polar

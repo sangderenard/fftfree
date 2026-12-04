@@ -35,8 +35,7 @@ void* fft_init_ex(size_t n,
                   size_t radix_pattern_len,
                   int pad_mode,
                   int window,
-                  int hop,
-                  int stft_mode);
+                  int hop);
 void* fft_init_full(size_t n,
                     int threads,
                     int lanes,
@@ -48,14 +47,15 @@ void* fft_init_full(size_t n,
                     int pad_mode,
                     int window,
                     int hop,
-                    int stft_mode,
                     int transform,
                     int reduce_magnitude,
                     int store_polar,
                     int half_spectrum,
                     int allow_outer_parallel,
                     int allow_inner_parallel,
-                    int inner_threads);
+                    int inner_threads,
+                    int save_crash_logs,
+                    int silent_crash_reports);
 size_t fft_execute_batched(void* handle,
                            const float* pcm,
                            size_t pcm_len,
@@ -131,9 +131,9 @@ def child_run(lib_path: str, cfg: dict, iters: int, seed: int) -> int:
         # create random pcm
         pcm = (rng.randn(pcm_len).astype(np.float32) * 0.1).copy()
         if use_full:
-            ctx = lib.fft_init_full(N, threads, lanes, 0, kernel_code, 0, ffi.NULL, 0, pad_code, W, H, 1, 0, 0, 0, 0, allow_outer, allow_inner, inner_threads, 0)
+            ctx = lib.fft_init_full(N, threads, lanes, 0, kernel_code, 0, ffi.NULL, 0, pad_code, W, H, 0, 0, 0, 0, allow_outer, allow_inner, inner_threads, 0, 0)
         else:
-            ctx = lib.fft_init_ex(N, threads, lanes, 0, kernel_code, 0, ffi.NULL, 0, pad_code, W, H, 1)
+            ctx = lib.fft_init_ex(N, threads, lanes, 0, kernel_code, 0, ffi.NULL, 0, pad_code, W, H)
         if ctx == ffi.NULL:
             print("CHILD: init failed for cfg=", cfg, file=sys.stderr)
             return 2

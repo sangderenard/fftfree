@@ -38,8 +38,7 @@ void* fft_init_ex(size_t n,
                   size_t radix_pattern_len,
                   int pad_mode,
                   int window,
-                  int hop,
-                  int stft_mode);
+                  int hop);
 void* fft_init_full(size_t n,
                     int threads,
                     int lanes,
@@ -51,7 +50,6 @@ void* fft_init_full(size_t n,
                     int pad_mode,
                     int window,
                     int hop,
-                    int stft_mode,
                     int transform,
                     int reduce_magnitude,
                     int store_polar,
@@ -61,7 +59,7 @@ void* fft_init_full(size_t n,
                     int inner_threads,
                     int save_crash_logs,
                     int silent_crash_reports);
-void* fft_init_full_v2(size_t n,
+void* fft_init_full_v3(size_t n,
                     int threads,
                     int lanes,
                     int inverse,
@@ -72,7 +70,6 @@ void* fft_init_full_v2(size_t n,
                     int pad_mode,
                     int window,
                     int hop,
-                    int stft_mode,
                     int transform,
                     int reduce_magnitude,
                     int store_polar,
@@ -303,17 +300,17 @@ def main() -> None:
         # Prefer the full initializer (creates worker pool when requested) while
         # preserving the STFT/window/hop behavior from fft_init_ex. Fall back to
         # fft_init_ex when the shared library doesn't export the full API.
-        init_full_v2 = getattr(lib, "fft_init_full_v2", None)
+        init_full_v3 = getattr(lib, "fft_init_full_v3", None)
         init_full = getattr(lib, "fft_init_full", None)
-        if init_full_v2 is not None:
+        if init_full_v3 is not None:
             # Parameters: n, threads, lanes, inverse, kernel, radix, radix_pattern, radix_pattern_len,
-            # pad_mode, window, hop, stft_mode,
+            # pad_mode, window, hop,
             # transform, reduce_magnitude, store_polar, half_spectrum,
             # allow_outer_parallel, allow_inner_parallel, inner_threads
             # Map transform and half-spectrum
             transform_code = 1 if args.transform == "r2c" else 0
             half_flag = 0 if args.full_spectrum else (1 if args.transform == "r2c" else 0)
-            ctx = init_full_v2(
+            ctx = init_full_v3(
                 STFT_N,
                 args.threads,
                 args.lanes,
@@ -325,7 +322,6 @@ def main() -> None:
                 pad_code,
                 STFT_W,
                 STFT_H,
-                1,              # stft_mode
                 transform_code, # transform
                 0,              # reduce_magnitude
                 0,              # store_polar
@@ -359,7 +355,6 @@ def main() -> None:
                 pad_code,
                 STFT_W,
                 STFT_H,
-                1,
                 transform_code,
                 0,
                 0,
@@ -372,7 +367,7 @@ def main() -> None:
             )
         else:
             # Older/shared libs may not export fft_init_full; keep previous behavior.
-            ctx = lib.fft_init_ex(STFT_N, args.threads, args.lanes, 0, kernel_code, 0, ffi.NULL, 0, pad_code, STFT_W, STFT_H, 1)
+            ctx = lib.fft_init_ex(STFT_N, args.threads, args.lanes, 0, kernel_code, 0, ffi.NULL, 0, pad_code, STFT_W, STFT_H)
         if ctx == ffi.NULL:
             print("ERROR: fft_init_ex failed (ensure N is power-of-two and library is built correctly)")
             return

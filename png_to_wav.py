@@ -79,7 +79,6 @@ void* fft_init_full(size_t n,
                     int pad_mode,
                     int window,
                     int hop,
-                    int stft_mode,
                     int transform,
                     int reduce_magnitude,
                     int store_polar,
@@ -90,7 +89,7 @@ void* fft_init_full(size_t n,
                     int save_crash_logs,
                     int silent_crash_reports);
 
-void* fft_init_full_v2(size_t n,
+void* fft_init_full_v3(size_t n,
                     int threads,
                     int lanes,
                     int inverse,
@@ -101,7 +100,6 @@ void* fft_init_full_v2(size_t n,
                     int pad_mode,
                     int window,
                     int hop,
-                    int stft_mode,
                     int transform,
                     int reduce_magnitude,
                     int store_polar,
@@ -120,8 +118,7 @@ void* fft_init_full_v2(size_t n,
                     float synthesis_param1,
                     float synthesis_param2,
                     int window_norm_policy,
-                    int cola_mode,
-                    int range_split_mode);
+                    int cola_mode);
 
 size_t fft_execute_complex_batched(void* handle,
                                    const float* in_real,
@@ -410,16 +407,16 @@ def main():
     transform = 2  # C2R
     half_flag = 1 if args.half else 0
 
-    init_full_v2 = getattr(lib, 'fft_init_full_v2', None)
+    init_full_v3 = getattr(lib, 'fft_init_full_v3', None)
     init_full = getattr(lib, 'fft_init_full', None)
-    if griffin_pending and init_full_v2 is None:
-        raise RuntimeError("--phase=griffin requires fft_init_full_v2 in the loaded library")
+    if griffin_pending and init_full_v3 is None:
+        raise RuntimeError("--phase=griffin requires fft_init_full_v3 in the loaded library")
 
     ctx_forward = ffi.NULL
 
-    if init_full_v2 is not None:
+    if init_full_v3 is not None:
         def _init_plan(plan_n: int, inverse_flag: int, transform_kind: int, half_spectrum: int):
-            return init_full_v2(
+            return init_full_v3(
                 plan_n,
                 int(args.threads),
                 1,
@@ -431,7 +428,6 @@ def main():
                 pad_mode,
                 STFT_W,
                 STFT_H,
-                1,
                 transform_kind,
                 0,
                 0,
@@ -451,18 +447,17 @@ def main():
                 0.0,
                 0,
                 0,
-                0,
             )
 
         ctx = _init_plan(STFT_N, 1, transform, half_flag)
         if ctx == ffi.NULL:
-            raise RuntimeError("fft_init_full_v2 failed for inverse plan")
+            raise RuntimeError("fft_init_full_v3 failed for inverse plan")
 
         if griffin_pending:
             ctx_forward = _init_plan(STFT_N, 0, 1, half_flag)
             if ctx_forward == ffi.NULL:
                 lib.fft_free(ctx)
-                raise RuntimeError("fft_init_full_v2 failed for forward plan")
+                raise RuntimeError("fft_init_full_v3 failed for forward plan")
     else:
         ctx = init_full(
             STFT_N,
@@ -476,7 +471,6 @@ def main():
             pad_mode,
             STFT_W,
             STFT_H,
-            1,
             transform,
             0,
             0,
