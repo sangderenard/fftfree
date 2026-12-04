@@ -7,6 +7,8 @@ Overview
 - Transform modes: C2C, R2C, C2R, optional half‑spectrum packing for real FFTs.
 - Output shaping: magnitude, or polar packing (real=|X|, imag=phase).
 - Metadata capture: twiddles, layout maps, stage snapshots, butterfly pairs, twiddle indices, invariants, and ωk (s‑plane) per bin. Per‑batch variants available.
+- Multi‑plane 2D (`fft_inplace_2d_planes`): with Stockham, the second axis reads rows directly, with no transpose.
+- Measured against pocketfft C++, MKL and cuFFT in complex64 and complex128: `bench/README.md`. The 2026‑12‑03 changes are in `docs/streaming_core_2026-12-03.md`.
 
 Threading Model (Important)
 
